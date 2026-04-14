@@ -1,0 +1,160 @@
+<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px; padding:40px;">
+
+{% for i in (1..6) %}
+  {% assign key = "product_" | append: i %}
+  {% assign product = section.settings[key] %}
+
+  {% if product %}
+    <div style="border:1px solid #ddd; padding:15px; text-align:center; cursor:pointer;"
+         onclick="openPopup({{ product | json | escape }})">
+
+      <img src="{{ product.featured_image | image_url }}" width="200">
+      <h3>{{ product.title }}</h3>
+      <p>{{ product.price | money }}</p>
+
+    </div>
+  {% endif %}
+{% endfor %}
+
+</div>
+
+
+<!-- POPUP -->
+<div id="popup" onclick="outsideClick(event)"
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+     background:rgba(0,0,0,0.6); justify-content:center; align-items:center;">
+
+  <div style="background:#fff; padding:25px; width:320px; border-radius:10px; position:relative; text-align:center;">
+
+    <span onclick="closePopup()" style="position:absolute; right:10px; top:10px; cursor:pointer;">✖</span>
+
+    <img id="popup-img" width="180"><br><br>
+
+    <h2 id="popup-title"></h2>
+    <p id="popup-price"></p>
+
+    <!-- ✅ DESCRIPTION -->
+    <p id="popup-desc" style="font-size:14px;"></p>
+
+    <!-- ✅ VARIANT SELECT -->
+    <select id="variant-select" style="padding:8px; width:100%;"></select><br><br>
+
+    <!-- Quantity -->
+    <input type="number" id="qty" value="1" min="1"><br><br>
+
+    <button onclick="addToCart()" style="padding:10px 20px; background:black; color:white;">
+      Add to Cart
+    </button>
+
+  </div>
+</div>
+
+
+<script>
+
+let selectedVariantId = null;
+
+// OPEN POPUP
+function openPopup(product) {
+
+  document.getElementById("popup-img").src = product.featured_image ? product.featured_image.src : '';
+  document.getElementById("popup-title").innerText = product.title;
+  document.getElementById("popup-price").innerText = "₹" + (product.price / 100);
+
+  // ✅ DESCRIPTION
+  document.getElementById("popup-desc").innerText = product.description || "";
+
+  let select = document.getElementById("variant-select");
+  select.innerHTML = "";
+
+  product.variants.forEach(v => {
+    let option = document.createElement("option");
+    option.value = v.id;
+    option.text = v.title;
+    select.appendChild(option);
+  });
+
+  selectedVariantId = product.variants[0].id;
+
+  select.onchange = function() {
+    selectedVariantId = this.value;
+  };
+
+  document.getElementById("popup").style.display = "flex";
+}
+
+// CLOSE
+function closePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+
+// OUTSIDE CLICK
+function outsideClick(e) {
+  if (e.target.id === "popup") closePopup();
+}
+
+
+// ✅ FINAL ADD TO CART LOGIC
+function addToCart() {
+
+  let qty = document.getElementById("qty").value || 1;
+
+  let selectedText = document.getElementById("variant-select").options[
+    document.getElementById("variant-select").selectedIndex
+  ].text.toLowerCase();
+
+  let items = [
+    {
+      id: Number(selectedVariantId),
+      quantity: Number(qty)
+    }
+  ];
+
+  // 🔥 CONDITION: ONLY Black + Medium
+  if (selectedText.includes("black") && selectedText.includes("medium")) {
+    items.push({
+      id: 46884236722361, // your jacket variant ID
+      quantity: 1
+    });
+  }
+
+  fetch('/cart/add.js', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items })
+  })
+  .then(() => {
+    window.location.href = "/cart";
+  });
+
+}
+
+</script>
+
+
+<!-- ✅ MOBILE RESPONSIVE -->
+<style>
+@media(max-width:768px){
+  div[style*="grid-template-columns"]{
+    grid-template-columns:1fr !important;
+  }
+}
+</style>
+
+
+{% schema %}
+{
+  "name": "Product Grid",
+  "settings": [
+    { "type": "product", "id": "product_1", "label": "Product 1" },
+    { "type": "product", "id": "product_2", "label": "Product 2" },
+    { "type": "product", "id": "product_3", "label": "Product 3" },
+    { "type": "product", "id": "product_4", "label": "Product 4" },
+    { "type": "product", "id": "product_5", "label": "Product 5" },
+    { "type": "product", "id": "product_6", "label": "Product 6" }
+  ],
+  "presets": [
+    { "name": "Product Grid" }
+  ]
+}
+{% endschema %}

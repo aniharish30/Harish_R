@@ -1,0 +1,48 @@
+<div style="text-align:center; padding:80px; background:#f5f5f5;">
+
+  <h1 style="
+    font-size:56px;
+    font-weight:800;
+    line-height:1.2;
+    max-width:800px;
+    margin:0 auto;
+  ">
+    {{ section.settings.heading }}
+  </h1>
+
+  <button style="
+    margin-top:30px;
+    padding:14px 40px;
+    border:2px solid black;
+    background:transparent;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+  "
+  onmouseover="this.style.background='black'; this.style.color='white';"
+  onmouseout="this.style.background='transparent'; this.style.color='black';"
+  >
+    {{ section.settings.button_text }}
+  </button>
+
+</div>
+
+{% schema %}
+{
+  "name": "Custom Banner",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Browse our latest products"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Shop all"
+    }
+  ]
+}
+{% endschema %}
